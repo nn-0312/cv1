@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>陈逸纯 - 赛博深空 3D 个人求职作品集</title>
+    <style>
+        /* ================= 基础重置与系统光标隐藏 ================= */
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            cursor: none !important; 
+            -webkit-font-smoothing: antialiased; user-select: none;
+        }
+
+        body, html {
+            width: 100vw; height: 100vh;
+            background-color: #06070a; /* 深邃宇宙底色 */
+            overflow: hidden;
+            font-family: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: #fff;
+        }
+
+        /* ================= 宇宙深空背景 (贯穿始终) ================= */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05; pointer-events: none; z-index: 10;
+        }
+        .nebula {
+            position: fixed; top: -50%; left: -50%; width: 200vw; height: 200vh;
+            background: radial-gradient(circle at 30% 70%, rgba(30, 20, 60, 0.4) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 30%, rgba(20, 50, 60, 0.3) 0%, transparent 40%);
+            animation: drift 40s linear infinite alternate;
+            z-index: 1; pointer-events: none;
+        }
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none;
+            background-image: 
+                radial-gradient(1.5px 1.5px at 10% 20%, #fff 100%, transparent),
+                radial-gradient(2px 2px at 80% 40%, rgba(255,255,255,0.8) 100%, transparent),
+                radial-gradient(1px 1px at 40% 60%, rgba(255,255,255,0.6) 100%, transparent),
+                radial-gradient(1.5px 1.5px at 70% 80%, #fff 100%, transparent),
+                radial-gradient(3px 3px at 20% 80%, rgba(255, 100, 150, 0.7) 100%, transparent), 
+                radial-gradient(2.5px 2.5px at 85% 15%, rgba(0, 255, 204, 0.7) 100%, transparent), 
+                radial-gradient(3px 3px at 50% 20%, rgba(255, 204, 100, 0.6) 100%, transparent);   
+            background-size: 150% 150%;
+            animation: stars-blink 6s infinite alternate;
+        }
+        @keyframes drift { 0% { transform: rotate(0deg); } 100% { transform: rotate(5deg); } }
+        @keyframes stars-blink { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 1; transform: scale(1.02); } }
+
+        /* ================= 视口控制器 ================= */
+        .viewport {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 20; transition: opacity 1.5s ease-in-out, transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .portal-scene { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .book-scene  { opacity: 0; pointer-events: none; transform: scale(0.8); }
+        .book-scene.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+        .portal-scene.hidden { opacity: 0; pointer-events: none; transform: scale(3); }
+
+        /* ================= 开场赛博传送门 ================= */
+        .portal-wrapper {
+            position: relative; width: 300px; height: 300px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .portal-text {
+            position: absolute; z-index: 1; font-size: 32px; font-weight: 900; letter-spacing: 12px;
+            color: rgba(255, 255, 255, 0.9); text-shadow: 0 0 10px rgba(255,255,255,0.5); transform: translateX(6px);
+        }
+        .portal-core {
+            position: absolute; z-index: 2; width: 80px; height: 80px; border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 10%, #00ffcc 50%, rgba(0,255,204,0) 80%);
+            box-shadow: 0 0 40px 10px rgba(0,255,204,0.6), inset 0 0 20px #fff;
+            animation: core-breathe 3s ease-in-out infinite alternate;
+        }
+        @keyframes core-breathe {
+            0% { transform: scale(0.9); box-shadow: 0 0 30px 5px rgba(0,255,204,0.4), inset 0 0 10px #fff; filter: brightness(1); }
+            100% { transform: scale(1.15); box-shadow: 0 0 60px 20px rgba(0,255,204,0.8), inset 0 0 25px #fff; filter: brightness(1.2); }
+        }
+        .portal-rings { position: absolute; z-index: 3; width: 100%; height: 100%; }
+        .ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; border-style: solid; }
+        .ring-1 { width: 140px; height: 140px; border-width: 3px; border-color: #00ffcc transparent #00ffcc #00ffcc; filter: drop-shadow(0 0 8px #00ffcc); animation: spin 3s linear infinite; }
+        .ring-2 { width: 180px; height: 180px; border-width: 2px; border-color: transparent #ff5533 #ff5533 transparent; filter: drop-shadow(0 0 10px #ff5533); animation: spin 4s linear infinite reverse; }
+        .ring-3 { width: 230px; height: 230px; border-width: 1.5px; border-color: #cc33ff transparent transparent #cc33ff; filter: drop-shadow(0 0 12px #cc33ff); animation: spin 6s linear infinite; }
+        .ring-4 { width: 300px; height: 300px; border-width: 1px; border-color: transparent transparent #00ffcc transparent; opacity: 0.5; filter: drop-shadow(0 0 5px #00ffcc); animation: spin 8s linear infinite reverse; }
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+        .portal-guide { margin-top: 60px; font-size: 13px; letter-spacing: 2px; font-weight: 500; color: rgba(255,255,255,0.6); animation: guide-blink 2s infinite alternate; }
+        .portal-guide span { color: #00ffcc; text-shadow: 0 0 8px rgba(0,255,204,0.8); font-weight: bold; }
+        @keyframes guide-blink { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* ================= 左上角固定信息 ================= */
+        .fixed-header { position: fixed; top: 40px; left: 40px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 1s 1s; }
+        .fixed-header.show { opacity: 1; }
+        .fixed-header h1 { font-size: 28px; font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; text-shadow: 0 0 10px rgba(0,0,0,0.8); }
+        .header-item { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 8px; letter-spacing: 1px; }
+        .header-item span { display: block; color: #fff; font-size: 14px; font-weight: 500; margin-top: 3px; }
+
+        /* ================= 自定义光标 ================= */
+        .cursor-main {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            background: rgba(0, 255, 204, 0.8); border-radius: 50%; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); box-shadow: 0 0 15px rgba(0, 255, 204, 0.6);
+            transition: width 0.3s, height 0.3s, background 0.3s, box-shadow 0.3s;
+        }
+        .cursor-trail {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background: #ff5533; border-radius: 50%; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(255, 85, 51, 0.5);
+        }
+        .cursor-hover .cursor-main {
+            width: 45px; height: 45px; background: rgba(0, 255, 204, 0.1);
+            border: 2px solid rgba(0, 255, 204, 0.9); box-shadow: 0 0 25px rgba(0, 255, 204, 0.8);
+        }
+        .cursor-hover .cursor-trail { width: 12px; height: 12px; background: #fff; }
+
+        /* ================= 3D 核心舞台与折页容器 ================= */
+        .scene {
+            width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center;
+            perspective: 3500px; position: relative;
+        }
+        .book-container { width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(15deg) scale(0.9); }
+        .page {
+            position: absolute; width: 380px; height: 540px;
+            transform-origin: left center; left: 0; top: -270px;
+            background: #ffffff; color: #1a1a1a; padding: 40px 35px;
+            transform-style: preserve-3d; backface-visibility: visible; 
+            box-shadow: inset -10px 0 30px rgba(0,0,0,0.04), inset 2px 0 5px rgba(255,255,255,1), 15px 15px 40px rgba(0, 0, 0, 0.4);
+            border-radius: 2px 8px 8px 2px; border-right: 1px solid #e0e0e0; transition: filter 0.3s;
+        }
+        .page::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f9f9f9, #ffffff);
+            transform: translateZ(-1px) rotateY(180deg); backface-visibility: hidden;
+            border-radius: 8px 2px 2px 8px; box-shadow: inset 10px 0 30px rgba(0,0,0,0.03); 
+        }
+        .page::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 8px; height: 100%;
+            background: linear-gradient(to right, #ddd, #fcfcfc); border-right: 1px solid #eee;
+        }
+        .page:hover { filter: brightness(1.05); }
+        .page:nth-child(1) { transform: rotateY(0deg); }
+        .page:nth-child(2) { transform: rotateY(72deg); }
+        .page:nth-child(3) { transform: rotateY(144deg); }
+        .page:nth-child(4) { transform: rotateY(216deg); }
+        .page:nth-child(5) { transform: rotateY(288deg); }
+        .page-content-wrapper { position: relative; transform: translateZ(1px); backface-visibility: hidden; height: 100%; display:flex; flex-direction: column;}
+
+        /* ---- 页面通用 UI排版 ---- */
+        .page-title {
+            font-size: 26px; font-weight: 800; margin-bottom: 20px;
+            border-bottom: 3px solid #111; padding-bottom: 8px; text-transform: uppercase;
+        }
+        .page-content p { font-size: 13px; line-height: 1.7; margin-bottom: 12px; color: #444; text-align: justify;}
+        .page-content strong { color: #000; }
+        
+        /* 💡 新增：第一页头像卡片专属布局 */
+        .profile-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 12px;
+        }
+        .profile-photo-box {
+            position: relative; width: 85px; height: 115px; flex-shrink: 0;
+            background: #eef0f3; border-radius: 6px; 
+            border: 2px solid rgba(0, 255, 204, 0.4); 
+            box-shadow: 0 4px 12px rgba(0, 255, 204, 0.15); /* 科技感微光晕 */
+            overflow: hidden;
+        }
+        .profile-photo-box img {
+            width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1;
+        }
+        .profile-photo-box::after {
+            content: "放入证件照"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #aaa; font-size: 11px; z-index: 0; white-space: nowrap;
+        }
+        .profile-info { flex: 1; }
+        .profile-info p { margin-bottom: 6px !important; line-height: 1.5; }
+
+        /* 技能进度条 */
+        .skill-item { margin-bottom: 10px; }
+        .skill-name { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-weight: bold;}
+        .skill-bar { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+        .skill-fill { height: 100%; background: linear-gradient(90deg, #00ffcc, #00b38f); border-radius: 3px; }
+
+        /* 数据卡片仪表盘 (保留不变) */
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .dash-card { background: #f4f5f7; padding: 12px; border-radius: 6px; text-align: center; border-left: 3px solid #00ffcc;}
+        .dash-num { font-size: 20px; font-weight: 900; color: #111; margin-bottom: 2px;}
+        .dash-label { font-size: 11px; color: #666; }
+        ul.bullet-list { padding-left: 15px; font-size: 12.5px; line-height: 1.7; color: #444; margin-bottom: 12px;}
+        ul.bullet-list li { margin-bottom: 4px; }
+        ul.bullet-list li::marker { color: #00ffcc; font-size: 1.2em; }
+
+        /* ================= 作品集画廊样式 ================= */
+        .portfolio-wrap { flex: 1; overflow-y: auto; padding-right: 5px; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+        .port-category { margin-bottom: 20px; }
+        .port-category h4 { font-size: 14px; margin-bottom: 10px; border-left: 4px solid #00ffcc; padding-left: 8px; }
+        .scroll-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .port-img-box {
+            position: relative; background: #eef0f3; border-radius: 4px; overflow: hidden; flex-shrink: 0;
+            transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #ddd;
+        }
+        .port-img-box:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+        .port-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 1; }
+        .port-img-box::after { content: "放入图片"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #aaa; font-size: 11px; z-index: 0; }
+        
+        .ratio-poster { width: 105px; height: 145px; }
+        .ratio-arch { width: 125px; height: 95px; } 
+        .ratio-color { width: 115px; height: 115px; }
+        .ratio-oper { width: 155px; height: 85px; }
+
+        /* =================全屏展开浮层================= */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(6, 7, 10, 0.9); backdrop-filter: blur(8px); z-index: 500;
+            display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s;
+        }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+        .expanded-card {
+            width: 85%; max-width: 1000px; height: 85vh; background: #fff; color: #111;
+            padding: 50px; border-radius: 8px; overflow-y: auto; transform: scale(0.95); transition: transform 0.4s;
+            box-shadow: 0 0 50px rgba(0,255,204,0.1);
+        }
+        .overlay.active .expanded-card { transform: scale(1); }
+        .close-btn {
+            position: absolute; top: 25px; right: 35px; font-size: 14px; font-weight: bold; letter-spacing: 2px;
+            background: #f0f0f0; padding: 10px 20px; border-radius: 30px; transition: all 0.3s; color: #111;
+        }
+        .close-btn:hover { background: #00ffcc; color: #000; }
+    </style>
+</head>
+<body>
+
+    <!-- 光标 -->
+    <div class="cursor-main" id="cursorMain"></div>
+    <div class="cursor-trail" id="cursorTrail"></div>
+
+    <!-- 深空背景通用层 -->
+    <div class="noise-overlay"></div>
+    <div class="nebula"></div>
+    <div class="stars"></div>
+
+    <!-- 1. 赛博传送门开场 -->
+    <div class="viewport portal-scene" id="portalScene">
+        <div class="portal-wrapper interactive-elem" id="enterPortal">
+            <div class="portal-text">ENTER</div>
+            <div class="portal-core"></div>
+            <div class="portal-rings">
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+                <div class="ring ring-3"></div>
+                <div class="ring ring-4"></div>
+            </div>
+        </div>
+        <div class="portal-guide"><span>Click</span> the portal to enter</div>
+    </div>
+
+    <div class="fixed-header" id="fixedHeader">
+        <h1>陈逸纯</h1>
+        <div class="header-item">INTENTION<br><span>新媒体运营 / 内容编导</span></div>
+        <div class="header-item">TEL<br><span>+86 158 8911 2885</span></div>
+        <div class="header-item">MAIL<br><span>chenyichun@example.com</span></div>
+    </div>
+
+    <!-- 2. 3D 简历书场景 -->
+    <div class="viewport book-scene" id="mainScene">
+        <div class="scene" id="sceneTouch">
+            <div class="book-container" id="book">
+                
+                <!-- 💡 经过完美改版的 P1: About Me -->
+                <div class="page interactive-elem">
+                    <div class="page-content-wrapper">
+                        <div class="page-title">01 About Me</div>
+                        <div class="page-content">
+                            
+                            <!-- 照片与基本信息横向排列区 -->
+                            <div class="profile-header">
+                                <!-- 你只需要把头像名字填入 src="" 中即可 -->
+                                <div class="profile-photo-box">
+                                    <img src="./images/证件照.jpg" alt="证件照">
+                                </div>
+                                <div class="profile-info">
+                                    <p><strong>求职意向：</strong><br>新媒体运营 / 内容编辑</p>
+                                    <p style="margin-top: 10px;"><strong>到岗时间：</strong><br>可实习3个月及以上</p>
+                                </div>
+                            </div>
+
+                            <p><strong>个人优势：</strong>拥有全栈式新媒体运营经验，兼备内容 Sense 与“数据驱动”思维；网感极速，熟悉全平台底层算法逻辑。</p>
+                            
+                            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 12px 0;">
+                            <p style="font-weight: bold; margin-bottom: 10px;">CORE SKILLS / 核心技能矩阵</p>
+                            
+                            <!-- 高压缩比的技能槽 -->
+                            <div class="skill-item">
+                                <div class="skill-name"><span>图文运营与策划</span><span>95%</span></div>
+                                <div class="skill-bar"><div class="skill-fill" style="width: 95%;"></div></div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name"><span>Adobe全家桶 (PR/AE/PS)</span><span>90%</span></div>
+                                <div class="skill-bar"><div class="skill-fill" style="width: 90%;"></div></div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name"><span>数据分析挖掘 (Python/SQL)</span><span>85%</span></div>
+                                <div class="skill-bar"><div class="skill-fill" style="width: 85%;"></div></div>
+                            </div>
+                            
+                            <p style="margin-top:15px; font-size: 11px; color:#aaa; font-weight:bold; letter-spacing: 1px;">> CLICK CARD TO EXPAND DETAIL</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P2: Education -->
+                <div class="page interactive-elem">
+                    <div class="page-content-wrapper">
+                        <div class="page-title">02 Education</div>
+                        <div class="page-content">
+                            <p style="font-size:15px; border-left: 4px solid #00ffcc; padding-left: 8px;"><strong>深圳大学 (传播学院)</strong></p>
+                            <p style="color:#666; margin-top:-5px; margin-bottom: 20px; font-size:12px;">网络与新媒体专业 | 2024.09 - 2028.06</p>
+                            
+                            <div style="background: #f4f5f7; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                                <p style="margin-bottom: 5px; color:#666; font-size:12px;">GPA满绩星标</p>
+                                <div style="font-size: 32px; font-weight: 900; color: #00ffcc; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">3.8 <span style="font-size:18px;color:#aaa;">/ 4.5</span></div>
+                                <p style="font-size: 12px; margin-top:5px; margin-bottom:0;">专业成绩排名前 15%</p>
+                            </div>
+
+                            <p style="font-weight: bold;">荣誉奖项 / HONORS：</p>
+                            <ul class="bullet-list">
+                                <li>🏆 校园新媒体运营大赛一等奖</li>
+                                <li>🥈 “互联网+”首创赛校级银奖</li>
+                                <li>🎖️ 新媒体创赛最佳创意奖</li>
+                                <li>⭐ 校级优秀学生干部</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P3: Internship -->
+                <div class="page interactive-elem">
+                    <div class="page-content-wrapper">
+                        <div class="page-title">03 Internship</div>
+                        <div class="page-content">
+                            
+                            <p><strong>深大官方公众号 | 运营核心</strong> <span style="float:right; font-size: 11px; color:#999;">24.03-至今</span></p>
+                            <div class="dashboard">
+                                <div class="dash-card"><div class="dash-num">80<span style="font-size:12px;">+</span></div><div class="dash-label">产出高质量图文</div></div>
+                                <div class="dash-card"><div class="dash-num">1.8<span style="font-size:12px;">w</span></div><div class="dash-label">单篇最高阅读</div></div>
+                                <div class="dash-card" style="grid-column: span 2;"><div class="dash-num">+3000</div><div class="dash-label">半年社群实现粉丝净增长</div></div>
+                            </div>
+                            <p style="font-size:12px; border-bottom: 1px solid #eee; padding-bottom: 15px;">独立负责选题策划撰写。全域统一视觉风格，并利用 Python 数据分析对互动及增长数据建模反哺策略。</p>
+
+                            <p style="margin-top:15px;"><strong>校园孵化项目 | 助理运营</strong> <span style="float:right; font-size: 11px; color:#999;">24.10-至今</span></p>
+                            <ul class="bullet-list">
+                                <li>短视频策划与特效(AE/PR)，累计播放12万+</li>
+                                <li>利用 SQL 构建决策报表，主导会议孵化3个当月爆款推文。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P4: Experience -->
+                <div class="page interactive-elem">
+                    <div class="page-content-wrapper">
+                        <div class="page-title">04 Experience</div>
+                        <div class="page-content">
+                            <div style="background: rgba(0, 255, 204, 0.05); border: 1px solid rgba(0, 255, 204, 0.2); padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                                <p style="font-size:14px; margin-bottom: 5px; color:#000;"><strong>传院融媒体中心</strong></p>
+                                <p style="font-size:12px; color:#666; margin-bottom:0;">运营部资深成员 (创社核心) | 2024.09 - 至今</p>
+                            </div>
+
+                            <p><strong>0 - 1 架构搭建与招募攻坚：</strong></p>
+                            <ul class="bullet-list">
+                                <li>参与起草新媒体中心运营章程与体系筹备。</li>
+                                <li>主导全域视觉创意设计招募海报。建立筛选漏斗，从 <strong>120+份</strong> 简历中严格把控，组阁 <strong>20人</strong> 菁英战队。</li>
+                            </ul>
+
+                            <p style="margin-top: 10px;"><strong>活动策划与爆款输出：</strong></p>
+                            <ul class="bullet-list">
+                                <li>落地执行“新媒体沙龙"等精品活动 <strong>5场</strong>。</li>
+                                <li>协办发声矩阵，视觉优化高质推文 15篇，提升单篇均阅量至 800+ 稳盘。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P5: Portfolio -->
+                <div class="page interactive-elem">
+                    <div class="page-content-wrapper">
+                        <div class="page-title" style="margin-bottom: 15px;">05 Portfolio</div>
+                        <div class="portfolio-wrap">
+                            
+                            <div class="port-category">
+                                <h4>美术建筑作品</h4>
+                                <div class="scroll-row">
+                                    <div class="port-img-box ratio-arch"><img src="./images/jianzhu1.jpg" alt="建筑作品1"></div>
+                                    <div class="port-img-box ratio-arch"><img src="./images/jianzhu2.jpg" alt="建筑作品2"></div>
+                                    <div class="port-img-box ratio-arch"><img src="./images/jianzhu3.jpg" alt="建筑作品3"></div>
+                                </div>
+                            </div>
+
+                            <div class="port-category">
+                                <h4>设计海报作品</h4>
+                                <div class="scroll-row">
+                                    <div class="port-img-box ratio-poster"><img src="./images/haibao1.jpg" alt="海报作品1"></div>
+                                    <div class="port-img-box ratio-poster"><img src="./images/haibao2.jpg" alt="海报作品2"></div>
+                                    <div class="port-img-box ratio-poster"><img src="./images/haibao3.jpg" alt="海报作品3"></div>
+                                </div>
+                            </div>
+
+                            <div class="port-category">
+                                <h4>色彩绘画作品</h4>
+                                <div class="scroll-row">
+                                    <div class="port-img-box ratio-color"><img src="./images/secai1.jpg" alt="色彩作品1"></div>
+                                    <div class="port-img-box ratio-color"><img src="./images/secai2.jpg" alt="色彩作品2"></div>
+                                    <div class="port-img-box ratio-color"><img src="./images/secai3.jpg" alt="色彩作品3"></div>
+                                </div>
+                            </div>
+
+                            <div class="port-category">
+                                <h4>账号运营作品</h4>
+                                <div class="scroll-row">
+                                    <div class="port-img-box ratio-oper"><img src="./images/yunying1.jpg" alt="运营作品1"></div>
+                                    <div class="port-img-box ratio-oper"><img src="./images/yunying2.jpg" alt="运营作品2"></div>
+                                </div>
+                            </div>
+                            <div style="height: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 全屏遮罩层 -->
+    <div class="overlay" id="detailOverlay">
+        <div class="expanded-card">
+            <div class="close-btn interactive-elem" id="closeBtn">RETURN</div>
+            <div id="expandedContent"></div>
+        </div>
+    </div>
+
+    <!-- =============== JavaScript 交互逻辑 =============== -->
+    <script>
+        /* ---- 场景过渡逻辑 (传送门 -> 3D作品集) ---- */
+        const portalScene = document.getElementById('portalScene');
+        const mainScene = document.getElementById('mainScene');
+        const enterPortal = document.getElementById('enterPortal');
+        const fixedHeader = document.getElementById('fixedHeader');
+        
+        enterPortal.addEventListener('click', () => {
+            portalScene.classList.add('hidden');
+            setTimeout(() => {
+                mainScene.classList.add('active');
+                fixedHeader.classList.add('show');
+            }, 600); 
+        });
+
+        /* ---- 光标逻辑 (赛博配色) ---- */
+        const cursorMain = document.getElementById('cursorMain');
+        const cursorTrail = document.getElementById('cursorTrail');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let trailX = mouseX, trailY = mouseY;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursorMain.style.left = mouseX + 'px';
+            cursorMain.style.top = mouseY + 'px';
+        });
+
+        function animateCursor() {
+            trailX += (mouseX - trailX) * 0.15;
+            trailY += (mouseY - trailY) * 0.15;
+            cursorTrail.style.left = trailX + 'px';
+            cursorTrail.style.top = trailY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        const interactiveElements = document.querySelectorAll('.interactive-elem, .port-img-box, .profile-photo-box');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+
+        /* ---- 3D 旋转交互 ---- */
+        const book = document.getElementById('book');
+        const sceneTouch = document.getElementById('sceneTouch');
+        
+        let currentRotX = -20, currentRotY = 15; 
+        let targetRotX = -20, targetRotY = 15;   
+        let velX = 0, velY = 0;                  
+        let targetScale = 0.9, currentScale = 0.9;   
+
+        let isDragging = false;
+        let lastMouseX = 0, lastMouseY = 0;
+        let dragStartX = 0, dragStartY = 0;
+
+        sceneTouch.addEventListener('mousedown', (e) => {
+            if(!mainScene.classList.contains('active')) return;
+            isDragging = true;
+            lastMouseX = e.clientX; lastMouseY = e.clientY;
+            dragStartX = e.clientX; dragStartY = e.clientY;
+            velX = 0; velY = 0; 
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.clientX - lastMouseX;
+            const deltaY = e.clientY - lastMouseY;
+            targetRotY += deltaX * 0.3; 
+            targetRotX -= deltaY * 0.3; 
+            if(targetRotX > 40) targetRotX = 40;
+            if(targetRotX < -70) targetRotX = -70;
+            velX = deltaX * 0.3; velY = -deltaY * 0.3;
+            lastMouseX = e.clientX; lastMouseY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        sceneTouch.addEventListener('wheel', (e) => {
+            if(!mainScene.classList.contains('active')) return;
+            targetScale -= e.deltaY * 0.001;
+            if(targetScale < 0.4) targetScale = 0.4;
+            if(targetScale > 1.8) targetScale = 1.8;
+        });
+
+        let initialPinchDist = null;
+        sceneTouch.addEventListener('touchstart', (e) => {
+            if(!mainScene.classList.contains('active')) return;
+            if (e.touches.length === 1) {
+                isDragging = true;
+                lastMouseX = e.touches[0].clientX; lastMouseY = e.touches[0].clientY;
+                dragStartX = lastMouseX; dragStartY = lastMouseY; velX = 0; velY = 0;
+            } else if (e.touches.length === 2) {
+                isDragging = false;
+                initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            }
+        });
+        sceneTouch.addEventListener('touchmove', (e) => {
+            if (!isDragging && !initialPinchDist) return;
+            if (e.touches.length === 1 && isDragging) {
+                const deltaX = e.touches[0].clientX - lastMouseX; const deltaY = e.touches[0].clientY - lastMouseY;
+                targetRotY += deltaX * 0.4; targetRotX -= deltaY * 0.4;
+                if(targetRotX > 40) targetRotX = 40; if(targetRotX < -70) targetRotX = -70;
+                velX = deltaX * 0.4; velY = -deltaY * 0.4;
+                lastMouseX = e.touches[0].clientX; lastMouseY = e.touches[0].clientY;
+            } else if (e.touches.length === 2 && initialPinchDist) {
+                const currentDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                targetScale += ((currentDist / initialPinchDist) - 1) * 0.1;
+                if(targetScale < 0.4) targetScale = 0.4; if(targetScale > 1.8) targetScale = 1.8;
+                initialPinchDist = currentDist;
+            }
+        }, { passive: true });
+        sceneTouch.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
+
+        function render3D() {
+            if (!isDragging) {
+                targetRotY += velX; targetRotX += velY;
+                velX *= 0.92; velY *= 0.92; 
+                if(targetRotX > 40) targetRotX = 40; if(targetRotX < -70) targetRotX = -70;
+            }
+            currentRotX += (targetRotX - currentRotX) * 0.1;
+            currentRotY += (targetRotY - currentRotY) * 0.1;
+            currentScale += (targetScale - currentScale) * 0.1;
+            book.style.transform = `rotateX(${currentRotX}deg) rotateY(${currentRotY}deg) scale(${currentScale})`;
+            requestAnimationFrame(render3D);
+        }
+        render3D();
+
+        /* ---- 展开点击处理 ---- */
+        const pages = document.querySelectorAll('.page');
+        const overlay = document.getElementById('detailOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const expContent = document.getElementById('expandedContent');
+
+        pages.forEach(page => {
+            page.addEventListener('click', (e) => {
+                let clickTypeEvent = e.clientX || (e.changedTouches && e.changedTouches[0].clientX);
+                let clickTypeEventY = e.clientY || (e.changedTouches && e.changedTouches[0].clientY);
+                if (Math.hypot(clickTypeEvent - dragStartX, clickTypeEventY - dragStartY) > 15) return; 
+
+                expContent.innerHTML = page.querySelector('.page-content-wrapper').innerHTML;
+                
+                // 放大图像适应模式
+                const expandedImages = expContent.querySelectorAll('.port-img-box');
+                expandedImages.forEach(box => { box.style.width = "auto"; box.style.height = "250px"; box.style.minWidth = "180px"; });
+                
+                // 第1页投屏时头像单独放大
+                const profilePhoto = expContent.querySelector('.profile-photo-box');
+                if(profilePhoto) {
+                    profilePhoto.style.width = "120px";
+                    profilePhoto.style.height = "165px";
+                }
+
+                expContent.style.paddingBottom = "30px";
+                overlay.classList.add('active');
+            });
+        });
+
+        closeBtn.addEventListener('click', () => { overlay.classList.remove('active'); document.body.classList.remove('cursor-hover'); });
+
+    </script>
+</body>
+</html>
